@@ -49,17 +49,17 @@
     nav.appendChild(q);
   }
 
-  function audioName(ro) {
+function audioName(ro) {
   return ro.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") + ".mp3";
 }
 
-  function speak(ro) {
+function speak(ro) {
   const audio = new Audio("audio/" + audioName(ro));
   audio.play().catch(() => {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(ro);
-    u.lang = "si-LK";
+    u.lang = "en-US";
     window.speechSynthesis.speak(u);
   });
 }
