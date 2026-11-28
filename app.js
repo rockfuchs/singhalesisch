@@ -49,16 +49,20 @@
     nav.appendChild(q);
   }
 
-  function speak(text) {
-    if (!("speechSynthesis" in window)) { alert("Sprachausgabe wird auf diesem Gerät nicht unterstützt."); return; }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const si = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("si"));
-    if (si) u.voice = si; else u.lang = "en-US"; // Fallback: ohne singhalesische Stimme wird Umschrift englisch gelesen
-    window.speechSynthesis.speak(u);
-  }
+  function audioName(ro) {
+  return ro.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") + ".mp3";
+}
 
+  function speak(ro) {
+  const audio = new Audio("audio/" + audioName(ro));
+  audio.play().catch(() => {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(ro);
+    u.lang = "si-LK";
+    window.speechSynthesis.speak(u);
+  });
+}
   function renderList() {
     const cat = VOCAB.find((c) => c.id === state.category);
     const view = $("#view");

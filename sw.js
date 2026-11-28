@@ -1,20 +1,32 @@
-// Bei jeder Änderung an den Dateien CACHE_VERSION erhöhen, damit Geräte die neue Version laden.
-const CACHE_VERSION = "singhalesisch-v1";
+// Bei jeder Änderung CACHE_VERSION erhöhen, damit Geräte die neue Version laden.
+const CACHE_VERSION = "singhalesisch-v2";
 const ASSETS = ["./", "./index.html", "./app.js", "./vocab.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_VERSION).then((c) => c.addAll(ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    await cache.addAll(ASSETS);
+    // Audiodateien zusätzlich speichern. Fehlen sie, funktioniert die App trotzdem.
+    try {
+      const files = await (await fetch("audio/files.json")).json();
+      await cache.addAll(files.map((f) => "audio/" + f));
+    } catch (e) {
+      console.warn("Audiodateien konnten nicht gespeichert werden:", e);
+    }
+  })());
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
+    )
   );
   self.clients.claim();
 });
 
-// Cache zuerst, dann Netzwerk (funktioniert offline, aktualisiert bei Verbindung)
+// Cache zuerst, dann Netzwerk
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
