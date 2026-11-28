@@ -1,5 +1,5 @@
 // Bei jeder Änderung CACHE_VERSION erhöhen, damit Geräte die neue Version laden.
-const CACHE_VERSION = "singhalesisch-v2";
+const CACHE_VERSION = "singhalesisch-v3";
 const ASSETS = ["./", "./index.html", "./app.js", "./vocab.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
